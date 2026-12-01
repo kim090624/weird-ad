@@ -173,6 +173,8 @@ def fuzzy_ranges(text: str, word: str, max_dist: int = 1) -> list[list[int]]:
     """
     word 와 자모 거리가 max_dist 이하인 구간을 찾는다 (글자 수가 같은 구간만).
     word 가 3글자보다 짧으면 오탐이 많아서 찾지 않는다. 띄어쓰기는 무시하고 원래 문장의 위치로 돌려준다.
+    구간은 낱말 첫머리에서만 시작한다. '혈관 건강'의 '관 건강', '추천한 건강차'의 '한 건강'처럼
+    낱말 중간에서 시작하면 OCR 오타가 아니라 다른 낱말이라 '간 건강'으로 잘못 잡는다.
     """
     w = re.sub(r"\s+", "", word)
     if len(w) < 3 or not re.fullmatch(r"[가-힣]+", w):
@@ -185,6 +187,9 @@ def fuzzy_ranges(text: str, word: str, max_dist: int = 1) -> list[list[int]]:
     for k in range(0, len(flat) - n + 1):
         seg = flat[k : k + n]
         if seg == w or not re.fullmatch(r"[가-힣]+", seg):
+            continue
+        start = idx[k]
+        if start > 0 and "가" <= text[start - 1] <= "힣":
             continue
         if distance(jamo(seg), wj, max_dist) <= max_dist:
             out.append([idx[k], idx[k + n - 1] + 1])

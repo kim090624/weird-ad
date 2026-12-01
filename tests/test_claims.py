@@ -59,6 +59,18 @@ def test_ocr_error_is_caught_with_lower_confidence():
     assert exact["risk"]["score"] > r["risk"]["score"]
 
 
+def test_fuzzy_does_not_start_mid_word():
+    # '혈관 건강'의 '관 건강', '추천한 건강차'의 '한 건강'은 OCR 오타가 아니라 다른 낱말이다
+    for text in ("혈관 건강에 도움을 주는 차", "의사가 추천한 건강차"):
+        r = run(text)
+        assert all(c["target"] != "간 건강" for c in r["claims"]), (text, r["claims"])
+    # '혈관 건강'은 자기 이름으로 잡혀야 한다 (예전엔 '간 건강'으로 우연히 잡혔다)
+    r = run("혈관 건강에 도움을 주는 차")
+    assert r["verdict"] == "ban" and any(c["target"] == "혈관 건강" for c in r["claims"])
+    # 낱말 첫머리에서 시작하는 오타는 그대로 잡는다
+    assert any(c["target"] == "간 건강" and c["via"] == "fuzzy" for c in run("감 건강에 도움을 주는 차")["claims"])
+
+
 def test_pronoun_carries_previous_target():
     r = run("당뇨로 고생하셨죠? 이걸로 잡으세요")
     assert r["verdict"] == "ban"
