@@ -68,7 +68,8 @@ def front(text: str) -> dict:
 
 
 def sha(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+    """줄바꿈(CRLF/LF)과 상관없이 같은 값. Windows 에서 git 이 줄바꿈을 바꿔도 테스트가 깨지지 않게"""
+    return hashlib.sha256(text.replace("\r\n", "\n").encode("utf-8")).hexdigest()[:16]
 
 
 def main():

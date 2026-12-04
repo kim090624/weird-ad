@@ -43,7 +43,7 @@ def test_excerpts_are_verbatim():
 def test_sources_match_manifest():
     for key, meta in MANIFEST["files"].items():
         text = (SRC / f"{key}.md").read_text(encoding="utf-8")
-        assert hashlib.sha256(text.encode("utf-8")).hexdigest()[:16] == meta["sha256"], \
+        assert hashlib.sha256(text.replace("\r\n", "\n").encode("utf-8")).hexdigest()[:16] == meta["sha256"], \
             f"{key}.md 가 manifest 와 달라요. scripts/fetch_law.py 로 다시 받으세요"
 
 
